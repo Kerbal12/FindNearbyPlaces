@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Nearest Places</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 0;
+        }
+        h1 {
+            color: #333;
+        }
+        .form-container {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin: 10px 0 5px;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .results {
+            margin-top: 20px;
+        }
+        .result-item {
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .result-item h3 {
+            margin: 0 0 5px;
+        }
+        .result-item p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Find Nearest Places</h1>
+    <div class="form-container">
+        <label for="location">Enter your location:</label>
+        <input type="text" id="location" placeholder="e.g., New York, NY">
+
+        <label for="choice">Choose a place type:</label>
+        <select id="choice">
+            <option value="1">Hospitals</option>
+            <option value="2">Educational Institutions</option>
+        </select>
+
+        <button id="searchButton">Search</button>
+    </div>
+    <div class="results" id="results"></div>
+
+    <script>
+        document.getElementById('searchButton').addEventListener('click', async () => {
+            const location = document.getElementById('location').value;
+            const choice = document.getElementById('choice').value;
+
+            if (!location) {
+                alert('Please enter a location.');
+                return;
+            }
+
+            const requestBody = {
+                location,
+                choice
+            };
+
+            try {
+                const response = await fetch('http://localhost:3000/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const data = await response.json();
+
+                if (data.results && data.results.length > 0) {
+                    const resultsDiv = document.getElementById('results');
+                    resultsDiv.innerHTML = `<h2>${data.placeType} near ${data.location}:</h2>`;
+
+                    data.results.forEach((place) => {
+                        const placeElement = document.createElement('div');
+                        placeElement.classList.add('result-item');
+                        placeElement.innerHTML = `
+                            <h3>${place.name}</h3>
+                            <p><strong>Address:</strong> ${place.address}</p>
+                            <p><strong>Rating:</strong> ${place.rating || 'N/A'}</p>
+                            <p><strong>Reviews:</strong> ${place.reviews || 'N/A'}</p>
+                        `;
+                        resultsDiv.appendChild(placeElement);
+                    });
+                } else {
+                    document.getElementById('results').innerHTML = '<p>No results found.</p>';
+                }
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                document.getElementById('results').innerHTML = '<p>An error occurred. Please try again.</p>';
+            }
+        });
+    </script>
+</body>
+</html>
